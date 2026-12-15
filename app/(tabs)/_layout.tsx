@@ -1,14 +1,14 @@
 ﻿import React from 'react';
 import { Tabs } from 'expo-router';
-import { Text, View, Platform } from 'react-native';
+import { Platform, type ColorValue } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/contexts/ThemeContext';
 
-function TabIcon({ emoji, focused }: { emoji: string; focused: boolean; color?: string }) {
-  return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', top: Platform.OS === 'ios' ? 0 : 2 }}>
-      <Text style={{ fontSize: focused ? 26 : 22, opacity: focused ? 1 : 0.7 }}>{emoji}</Text>
-    </View>
-  );
+type TabIconName = React.ComponentProps<typeof Ionicons>['name'];
+
+function TabIcon({ name, focused, color }: { name: TabIconName; focused: boolean; color?: ColorValue }) {
+  const iconColor = typeof color === 'string' ? color : '#6C63FF';
+  return <Ionicons name={name} size={focused ? 25 : 23} color={iconColor} />;
 }
 
 export default function TabLayout() {
@@ -29,11 +29,11 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ focused }) => <TabIcon emoji="??" focused={focused} /> }} />
-      <Tabs.Screen name="talk" options={{ title: 'Talk', tabBarIcon: ({ focused }) => <TabIcon emoji="??" focused={focused} /> }} />
-      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: ({ focused }) => <TabIcon emoji="??" focused={focused} /> }} />
-      <Tabs.Screen name="games" options={{ title: 'Games', tabBarIcon: ({ focused }) => <TabIcon emoji="??" focused={focused} /> }} />
-      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: ({ focused }) => <TabIcon emoji="?" focused={focused} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ focused, color }) => <TabIcon name="home" focused={focused} color={color} /> }} />
+      <Tabs.Screen name="talk" options={{ title: 'Talk', tabBarIcon: ({ focused, color }) => <TabIcon name="mic" focused={focused} color={color} /> }} />
+      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: ({ focused, color }) => <TabIcon name="book" focused={focused} color={color} /> }} />
+      <Tabs.Screen name="games" options={{ title: 'Games', tabBarIcon: ({ focused, color }) => <TabIcon name="game-controller" focused={focused} color={color} /> }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: ({ focused, color }) => <TabIcon name="trophy" focused={focused} color={color} /> }} />
       <Tabs.Screen name="parent" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
