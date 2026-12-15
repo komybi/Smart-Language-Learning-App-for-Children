@@ -103,7 +103,7 @@ export default function LearnScreen() {
 
         {allLessons.length > 0 && (
           <>
-            <SectionTitle title={`All lessons in ${lang.name}`}} />
+            <SectionTitle title={`All lessons in ${lang.name}`} />
             <View style={styles.miniGrid}>
               {allLessons.map((l) => (
                 <TouchableOpacity key={l.id} style={[styles.mini, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => router.push(`/lesson/${l.id}`)}>
