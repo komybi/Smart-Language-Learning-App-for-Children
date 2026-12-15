@@ -1,8 +1,12 @@
 ﻿import * as Speech from 'expo-speech';
-import { Audio } from 'expo-av';
-import { Platform } from 'react-native';
+import {
+  AudioModule,
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+} from 'expo-audio';
 import { SupportedLanguage } from '@/types';
-import { apiPost, BASE_URL } from '@/lib/api';
+import { BASE_URL } from '@/lib/api';
 
 const LANG_LOCALE: Record<SupportedLanguage, string> = {
   en: 'en-US',
@@ -49,26 +53,37 @@ export async function isLanguageVoiceAvailable(language: SupportedLanguage): Pro
   return voices.some((v) => v.language?.toLowerCase().startsWith(prefix));
 }
 
-// Recording using expo-av. Returns local uri.
-export async function startRecording(): Promise<Audio.Recording> {
-  const perm = await Audio.requestPermissionsAsync();
+// Recording using expo-audio. Returns an AudioRecorder instance.
+export type Recorder = InstanceType<typeof AudioModule.AudioRecorder>;
+
+export async function startRecording(): Promise<Recorder> {
+  const perm = await requestRecordingPermissionsAsync();
   if (!perm.granted) {
     throw new Error('Microphone permission is needed so you can talk to the tutor.');
   }
-  await Audio.setAudioModeAsync({
-    allowsRecordingIOS: true,
-    playsInSilentModeIOS: true,
+  await setAudioModeAsync({
+    allowsRecording: true,
+    playsInSilentMode: true,
   });
-  const recording = new Audio.Recording();
-  await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-  await recording.startAsync();
-  return recording;
+  const recorder = new AudioModule.AudioRecorder(RecordingPresets.HIGH_QUALITY);
+  await recorder.prepareToRecordAsync();
+  recorder.record();
+  return recorder;
 }
 
-export async function stopRecording(recording: Audio.Recording): Promise<string> {
-  await recording.stopAndUnloadAsync();
-  await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
-  const uri = recording.getURI();
+export async function stopRecording(recorder: Recorder): Promise<string> {
+  await recorder.stop();
+  const uri = recorder.uri;
+  try {
+    recorder.release();
+  } catch {
+    // ignore cleanup errors
+  }
+  try {
+    await setAudioModeAsync({ allowsRecording: false });
+  } catch {
+    // ignore
+  }
   if (!uri) throw new Error('Could not save recording.');
   return uri;
 }

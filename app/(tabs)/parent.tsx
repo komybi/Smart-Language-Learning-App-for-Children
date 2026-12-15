@@ -124,8 +124,8 @@ export default function ParentDashboard() {
                   })}
                 </View>
 
-                <SettingRow label="AI chat enabled" value={!!cfg.ai_chat_enabled} onValueChange={(v) => saveSettings(child.id, { ...cfg, ai_chat_enabled: v })} colors={colors} />
-                <SettingRow label="Voice practice enabled" value={!!cfg.voice_enabled} onValueChange={(v) => saveSettings(child.id, { ...cfg, voice_enabled: v })} colors={colors} />
+                <SettingRow label="AI chat enabled" value={!!cfg.ai_chat_enabled} onValueChange={(v: boolean) => saveSettings(child.id, { ...cfg, ai_chat_enabled: v })} colors={colors} />
+                <SettingRow label="Voice practice enabled" value={!!cfg.voice_enabled} onValueChange={(v: boolean) => saveSettings(child.id, { ...cfg, voice_enabled: v })} colors={colors} />
 
                 <Text style={[styles.sectionLabel, { color: colors.text, marginTop: 10 }]}>Daily limit (minutes)</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

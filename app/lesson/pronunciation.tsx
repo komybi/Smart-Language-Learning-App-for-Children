@@ -1,14 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { Audio } from 'expo-av';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useChild } from '@/contexts/ChildContext';
 import { getLessonsForLanguage } from '@/data/lessons';
-import { speakText, startRecording, stopRecording, transcribeAudio } from '@/services/speech';
+import { speakText, startRecording, stopRecording, transcribeAudio, type Recorder } from '@/services/speech';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function normalize(s: string) {
@@ -28,7 +27,7 @@ export default function PronunciationPractice() {
   }, [lang]);
 
   const [index, setIndex] = useState(0);
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [recording, setRecording] = useState<Recorder | null>(null);
   const [listening, setListening] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [heard, setHeard] = useState<string | null>(null);

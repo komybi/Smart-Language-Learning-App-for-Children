@@ -36,15 +36,10 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      [
-        "expo-av",
-        {
-          "microphonePermission": "LittleTalk AI needs microphone access so your child can practice speaking with the tutor."
-        }
-      ],
       "expo-font",
       "expo-splash-screen",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": false,

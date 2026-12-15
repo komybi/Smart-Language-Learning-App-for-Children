@@ -1,13 +1,12 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert, Animated } from 'react-native';
-import { Audio } from 'expo-av';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useChild } from '@/contexts/ChildContext';
 import { LANGUAGES } from '@/constants/languages';
 import { ChatMessage, SupportedLanguage } from '@/types';
-import { speakText, stopSpeaking, startRecording, stopRecording, transcribeAudio } from '@/services/speech';
+import { speakText, stopSpeaking, startRecording, stopRecording, transcribeAudio, type Recorder } from '@/services/speech';
 import { sendChatMessage, getOfflineReply } from '@/services/ai';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -23,9 +22,9 @@ export default function TalkScreen() {
   const [listening, setListening] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [recording, setRecording] = useState<Recorder | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<any>(null);
   const pulse = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
