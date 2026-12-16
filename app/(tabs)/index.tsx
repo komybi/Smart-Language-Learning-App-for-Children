@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/Screen';
 import { Card } from '@/components/Card';
 import { SectionTitle } from '@/components/SectionTitle';
@@ -41,6 +42,9 @@ export default function Home() {
           <TouchableOpacity onPress={() => router.replace('/(auth)/profiles')} style={{ marginTop: 16 }}>
             <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>Choose a profile</Text>
           </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/settings')} style={{ marginTop: 12 }}>
+            <Text style={{ color: colors.textMuted, fontWeight: '700', fontSize: 14 }}>Settings</Text>
+          </TouchableOpacity>
         </View>
       </Screen>
     );
@@ -59,7 +63,10 @@ export default function Home() {
             <Text style={[styles.greeting, { color: colors.textMuted }]}>Hello, little learner!</Text>
             <Text style={[styles.name, { color: colors.text }]}>{activeChild.avatar} {activeChild.nickname}</Text>
           </View>
-          <TouchableOpacity onPress={() => router.push('/(auth)/profiles')} style={[styles.avatarBtn, { backgroundColor: colors.primarySoft }]}>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/settings')} style={[styles.settingsBtn, { backgroundColor: colors.primarySoft }]} accessibilityLabel="Settings">
+            <Ionicons name="settings-outline" size={24} color={colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/(auth)/profiles')} style={[styles.avatarBtn, { backgroundColor: colors.primarySoft, marginLeft: 10 }]}>
             <Text style={{ fontSize: 28 }}>{activeChild.avatar}</Text>
           </TouchableOpacity>
         </View>
@@ -142,6 +149,7 @@ const styles = StyleSheet.create({
   greeting: { fontSize: 15, fontWeight: '600' },
   name: { fontSize: 28, fontWeight: '900', marginTop: 2 },
   avatarBtn: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  settingsBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   statsRow: { flexDirection: 'row', marginHorizontal: -4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   action: { width: '48%', paddingVertical: 20, borderRadius: 20, alignItems: 'center', marginBottom: 12 },
