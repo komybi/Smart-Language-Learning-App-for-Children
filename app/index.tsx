@@ -1,15 +1,17 @@
-﻿import React, { useEffect } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChild } from '@/contexts/ChildContext';
+import { getPreferences } from '@/services/preferences';
 
 export default function Splash() {
   const { parent, loading: authLoading } = useAuth();
   const { activeChild, loading: childLoading } = useChild();
   const scale = React.useRef(new Animated.Value(0.8)).current;
   const opacity = React.useRef(new Animated.Value(0)).current;
+  const [showWelcome, setShowWelcome] = useState<boolean | null>(null);
 
   useEffect(() => {
     Animated.parallel([
@@ -19,9 +21,17 @@ export default function Splash() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || childLoading) return;
+    getPreferences()
+      .then((p) => setShowWelcome(p.showWelcomeOnLaunch))
+      .catch(() => setShowWelcome(true));
+  }, []);
+
+  useEffect(() => {
+    if (authLoading || childLoading || showWelcome === null) return;
     const t = setTimeout(() => {
-      if (!parent) {
+      // Landing page first by default. Parents can turn this off in Settings
+      // to jump straight back into the app when they are already signed in.
+      if (showWelcome || !parent) {
         router.replace('/(auth)/welcome');
       } else if (!activeChild) {
         router.replace('/(auth)/profiles');
@@ -30,7 +40,7 @@ export default function Splash() {
       }
     }, 1400);
     return () => clearTimeout(t);
-  }, [authLoading, childLoading, parent, activeChild]);
+  }, [authLoading, childLoading, parent, activeChild, showWelcome]);
 
   return (
     <LinearGradient colors={['#6C63FF', '#FF8A5B']} style={styles.container}>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '@/components/Screen';
@@ -7,7 +7,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useChild } from '@/contexts/ChildContext';
 import { getLessonsForLanguage } from '@/data/lessons';
-import { speakText, startRecording, stopRecording, transcribeAudio, type Recorder } from '@/services/speech';
+import { speakText, startRecording, stopRecording, transcribeAudio, isBrowserSpeechAvailable, startBrowserSpeech, isAndroidVoiceInputAvailable, startAndroidVoiceInput, type Recorder } from '@/services/speech';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function normalize(s: string) {
@@ -32,6 +32,7 @@ export default function PronunciationPractice() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const browserSpeechRef = useRef<{ stop: () => void } | null>(null);
 
   const word = words[index % Math.max(1, words.length)];
 
@@ -41,8 +42,74 @@ export default function PronunciationPractice() {
     setIndex((i) => (i + 1) % Math.max(1, words.length));
   };
 
+  const evaluateTranscript = async (said: string) => {
+    setBusy(true);
+    try {
+      setHeard(said);
+      const target = normalize(word.audio_text || word.word);
+      const got = normalize(said);
+      if (!got) {
+        setFeedback("I couldn't hear clearly. That's okay! Let's try again together.");
+      } else if (got === target || got.includes(target) || target.includes(got)) {
+        setFeedback(`Beautiful! You said "${said}". That sounded great! 🌟`);
+        await bumpStar(activeChild?.id);
+      } else {
+        setFeedback(`Good try! I heard "${said}". Let's listen to "${word.word}" and try again. You're learning!`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onRecord = async () => {
-    if (!word) return;
+    if (!word || busy) return;
+
+    if (browserSpeechRef.current) {
+      browserSpeechRef.current.stop();
+      return;
+    }
+
+    if (isBrowserSpeechAvailable()) {
+      setFeedback(null);
+      setHeard(null);
+      setListening(true);
+      const handle = startBrowserSpeech({
+        language: lang,
+        onResult: (text) => {
+          browserSpeechRef.current = null;
+          setListening(false);
+          evaluateTranscript((text || '').trim());
+        },
+        onError: (message) => {
+          browserSpeechRef.current = null;
+          setListening(false);
+          setFeedback(message);
+        },
+        onEnd: () => {
+          browserSpeechRef.current = null;
+          setListening(false);
+        },
+      });
+      if (handle) browserSpeechRef.current = handle;
+      else setListening(false);
+      return;
+    }
+
+    if (isAndroidVoiceInputAvailable()) {
+      setFeedback(null);
+      setHeard(null);
+      setListening(true);
+      try {
+        const text = await startAndroidVoiceInput(lang);
+        await evaluateTranscript(text);
+      } catch (e: any) {
+        setFeedback(e?.message || 'Voice input was unavailable. You can listen again and try, or tap Next.');
+      } finally {
+        setListening(false);
+      }
+      return;
+    }
+
     if (listening && recording) {
       try {
         setListening(false);
@@ -50,21 +117,10 @@ export default function PronunciationPractice() {
         const uri = await stopRecording(recording);
         setRecording(null);
         const res = await transcribeAudio(uri, lang);
-        const said = (res.text || '').trim();
-        setHeard(said);
-        const target = normalize(word.audio_text || word.word);
-        const got = normalize(said);
-        if (!got) {
-          setFeedback("I couldn't hear clearly. That's okay! Let's try again together.");
-        } else if (got === target || got.includes(target) || target.includes(got)) {
-          setFeedback(`Beautiful! You said "${said}". That sounded great! 🌟`);
-          await bumpStar(activeChild?.id);
-        } else {
-          setFeedback(`Good try! I heard "${said}". Let's listen to "${word.word}" and try again. You're learning!`);
-        }
-      } catch (e: any) {
+        await evaluateTranscript((res.text || '').trim());
+      } catch {
         setFeedback(
-          "Voice checking needs the backend server right now. You can still practice: listen, say the word out loud, then tap Next."
+          'Voice input is unavailable here. You can still practice: listen, say the word out loud, then tap Next.'
         );
       } finally {
         setBusy(false);
@@ -128,7 +184,13 @@ export default function PronunciationPractice() {
             <Text style={{ fontSize: 34 }}>{listening ? '⏹️' : '🎤'}</Text>
           </TouchableOpacity>
           <Text style={{ color: colors.textMuted, marginTop: 10, fontWeight: '600' }}>
-            {busy ? 'Checking...' : listening ? 'Tap to stop' : 'Tap to say it'}
+            {busy
+              ? 'Checking...'
+              : listening
+                ? isAndroidVoiceInputAvailable()
+                  ? 'Speak now on your phone'
+                  : 'Tap to stop'
+                : 'Tap to say it'}
           </Text>
         </View>
 

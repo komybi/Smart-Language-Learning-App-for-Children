@@ -16,7 +16,7 @@ export default function ParentAuth() {
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const { colors } = useTheme();
-  const { signIn, signUp, isConfigured } = useAuth();
+  const { signIn, signUp, signOut, isConfigured } = useAuth();
 
   const onSubmit = async () => {
     if (mode === 'signup') {
@@ -33,9 +33,28 @@ export default function ParentAuth() {
     setLoading(false);
 
     if (res.error) {
-      Alert.alert('Could not sign in', res.error);
+      Alert.alert(mode === 'signup' ? 'Could not create account' : 'Could not sign in', res.error);
       return;
     }
+    if ('needsConfirmation' in res && res.needsConfirmation) {
+      Alert.alert(
+        'Check your email',
+        'Your account was created. Please confirm your email address, then come back and sign in.',
+      );
+      setMode('login');
+      return;
+    }
+
+    if (mode === 'signup') {
+      await signOut();
+      setPassword('');
+      setConsent(false);
+      setMode('login');
+      Alert.alert('Account created', 'Your parent account is ready. Sign in to get started.');
+      router.replace('/(auth)/parent-auth?mode=login');
+      return;
+    }
+
     router.replace('/(auth)/profiles');
   };
 

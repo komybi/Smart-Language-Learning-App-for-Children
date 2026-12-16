@@ -9,7 +9,7 @@ interface AuthContextValue {
   parent: Parent | null;
   loading: boolean;
   isConfigured: boolean;
-  signUp: (email: string, password: string, displayName: string) => Promise<{ error?: string }>;
+  signUp: (email: string, password: string, displayName: string) => Promise<{ error?: string; needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   refreshParent: () => Promise<void>;
@@ -58,14 +58,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setParent({ ...DEMO_PARENT, display_name: displayName || 'Parent' });
       return {};
     }
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: displayName } },
+    });
     if (error) return { error: error.message };
-    const uid = data.user?.id;
-    if (uid) {
-      const { error: pErr } = await supabase.from('parents').insert({ user_id: uid, display_name: displayName });
-      if (pErr) return { error: pErr.message };
-      await fetchParent(uid);
-    }
+
+    // When email confirmation is on, signUp creates the user but returns no session.
+    // The database trigger creates the parent row in that case; ask the user to confirm.
+    if (!data.session) return { needsConfirmation: true };
+
+    if (data.user?.id) await fetchParent(data.user.id);
     return {};
   };
 
@@ -75,8 +79,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setParent(DEMO_PARENT);
       return {};
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error.message };
+    const uid = data.user?.id;
+    if (uid) {
+      // Self-heal accounts created before the parent-row trigger existed.
+      const displayName = data.user?.user_metadata?.display_name || 'Parent';
+      await supabase.from('parents').upsert(
+        { user_id: uid, display_name: displayName },
+        { onConflict: 'user_id' },
+      );
+      await fetchParent(uid);
+    }
     return {};
   };
 

@@ -217,3 +217,25 @@ drop policy if exists "parental_settings_own" on public.parental_settings;
 create policy "parental_settings_own" on public.parental_settings
   for all using (child_id in (select c.id from public.child_profiles c join public.parents p on c.parent_id=p.id where p.user_id=auth.uid()))
   with check (child_id in (select c.id from public.child_profiles c join public.parents p on c.parent_id=p.id where p.user_id=auth.uid()));
+
+-- Create the parent row when an auth user is created.
+-- Needed because email confirmation means the app has no session (and therefore no auth.uid())
+-- immediately after signUp, so a client-side insert would be rejected by RLS.
+create or replace function public.handle_new_parent()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.parents (user_id, display_name)
+  values (new.id, coalesce(new.raw_user_meta_data ->> 'display_name', 'Parent'))
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_parent();

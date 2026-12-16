@@ -7,9 +7,10 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useChild } from '@/contexts/ChildContext';
 import { LANGUAGES } from '@/constants/languages';
 import { ChatMessage, SupportedLanguage } from '@/types';
-import { speakText, stopSpeaking, startRecording, stopRecording, transcribeAudio, type Recorder } from '@/services/speech';
+import { speakText, stopSpeaking, startRecording, stopRecording, transcribeAudio, isBrowserSpeechAvailable, startBrowserSpeech, isAndroidVoiceInputAvailable, startAndroidVoiceInput, type Recorder } from '@/services/speech';
 import { sendChatMessage, getOfflineReply } from '@/services/ai';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getPreferences, setPreference } from '@/services/preferences';
 
 type Mode = 'voice' | 'text';
 
@@ -27,6 +28,7 @@ export default function TalkScreen() {
   const [thinking, setThinking] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [autoTalk, setAutoTalk] = useState(true);
+  const [speakReplies, setSpeakReplies] = useState(true);
   const [recording, setRecording] = useState<Recorder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<any>(null);
@@ -36,21 +38,34 @@ export default function TalkScreen() {
   const languageRef = useRef(language);
   const modeRef = useRef(mode);
   const autoTalkRef = useRef(autoTalk);
+  const speakRepliesRef = useRef(speakReplies);
   const thinkingRef = useRef(false);
   const listeningRef = useRef(false);
   const speakingRef = useRef(false);
   const recordingRef = useRef<Recorder | null>(null);
+  const browserSpeechRef = useRef<{ stop: () => void } | null>(null);
   const userStoppedRef = useRef(false);
   const hydratedRef = useRef(false);
   const startListeningRef = useRef<() => Promise<void>>(async () => {});
+  const processUserTextRef = useRef<(text: string) => Promise<void>>(async () => {});
 
   languageRef.current = language;
   modeRef.current = mode;
   autoTalkRef.current = autoTalk;
+  speakRepliesRef.current = speakReplies;
 
   useEffect(() => {
     if (activeChild?.preferred_language) setLanguage(activeChild.preferred_language);
   }, [activeChild?.id]);
+
+  useEffect(() => {
+    getPreferences()
+      .then((p) => {
+        setAutoTalk(p.autoTalk);
+        setSpeakReplies(p.speakReplies);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     hydratedRef.current = false;
@@ -98,6 +113,7 @@ export default function TalkScreen() {
   };
 
   const speakReply = (text: string) => {
+    if (!speakRepliesRef.current) return;
     userStoppedRef.current = false;
     speakingRef.current = true;
     setSpeaking(true);
@@ -112,9 +128,53 @@ export default function TalkScreen() {
     });
   };
 
+  const finishBrowserSpeech = () => {
+    browserSpeechRef.current = null;
+    listeningRef.current = false;
+    setListening(false);
+  };
+
   const startListening = async () => {
-    if (thinkingRef.current || listeningRef.current || recordingRef.current) return;
+    if (thinkingRef.current || listeningRef.current || recordingRef.current || browserSpeechRef.current) return;
     setError(null);
+
+    if (isBrowserSpeechAvailable()) {
+      listeningRef.current = true;
+      setListening(true);
+      const handle = startBrowserSpeech({
+        language: languageRef.current,
+        onResult: (text) => {
+          finishBrowserSpeech();
+          if (text.trim()) processUserTextRef.current(text);
+          else setError("I couldn't hear that clearly. Please try again, or type your message.");
+        },
+        onError: (message) => {
+          finishBrowserSpeech();
+          setError(message);
+        },
+        onEnd: finishBrowserSpeech,
+      });
+      if (handle) browserSpeechRef.current = handle;
+      else finishBrowserSpeech();
+      return;
+    }
+
+    if (isAndroidVoiceInputAvailable()) {
+      listeningRef.current = true;
+      setListening(true);
+      try {
+        const text = await startAndroidVoiceInput(languageRef.current);
+        if (text.trim()) await processUserTextRef.current(text);
+        else setError("I couldn't hear that clearly. Please try again, or type your message.");
+      } catch (e: any) {
+        setError(e?.message || 'Voice input was unavailable. You can type your message below.');
+      } finally {
+        listeningRef.current = false;
+        setListening(false);
+      }
+      return;
+    }
+
     try {
       const rec = await startRecording();
       recordingRef.current = rec;
@@ -149,7 +209,7 @@ export default function TalkScreen() {
         reply = res.reply;
       } catch {
         reply = getOfflineReply(languageRef.current, trimmed);
-        setError('Using offline practice mode. Add a valid OpenAI key in backend/.env for full AI conversations.');
+        setError('Using offline practice mode. Full AI replies need a funded AI key.');
       }
       addMessage('assistant', reply);
       speakReply(reply);
@@ -161,6 +221,7 @@ export default function TalkScreen() {
       setThinking(false);
     }
   };
+  processUserTextRef.current = processUserText;
 
   const handleSend = (text: string) => {
     if (thinkingRef.current) return;
@@ -169,6 +230,10 @@ export default function TalkScreen() {
 
   const onMicPress = async () => {
     if (thinkingRef.current) return;
+    if (browserSpeechRef.current) {
+      browserSpeechRef.current.stop();
+      return;
+    }
     if (recordingRef.current) {
       const rec = recordingRef.current;
       try {
@@ -188,7 +253,7 @@ export default function TalkScreen() {
             setError("I couldn't hear that clearly. Please try again, or type your message.");
           }
         } catch {
-          setError('Voice transcription needs the backend server. You can type your message below.');
+          setError('Voice input is unavailable here. You can type your message below.');
         } finally {
           thinkingRef.current = false;
           setThinking(false);
@@ -204,6 +269,12 @@ export default function TalkScreen() {
       return;
     }
     await startListening();
+  };
+
+  const toggleAutoTalk = () => {
+    const next = !autoTalk;
+    setAutoTalk(next);
+    setPreference('autoTalk', next).catch(() => {});
   };
 
   const onReplay = (text: string) => speakReply(text);
@@ -297,13 +368,17 @@ export default function TalkScreen() {
         <View style={styles.inputArea}>
           {mode === 'voice' ? (
             <View style={styles.voiceRow}>
-              <TouchableOpacity onPress={() => setAutoTalk(!autoTalk)} style={[styles.autoChip, { borderColor: colors.border, backgroundColor: autoTalk ? colors.primarySoft : colors.surface }]}>
+              <TouchableOpacity onPress={toggleAutoTalk} style={[styles.autoChip, { borderColor: colors.border, backgroundColor: autoTalk ? colors.primarySoft : colors.surface }]}>
                 <Text style={{ color: autoTalk ? colors.primary : colors.textMuted, fontWeight: '700', fontSize: 12 }}>
                   Auto-talk: {autoTalk ? 'On' : 'Off'}
                 </Text>
               </TouchableOpacity>
               <Text style={{ color: colors.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
-                {listening ? 'Tap the mic to stop' : 'Tap the mic to talk'}
+                {listening
+                  ? isAndroidVoiceInputAvailable()
+                    ? 'Speak now on your phone'
+                    : 'Tap the mic to stop'
+                  : 'Tap the mic to talk'}
               </Text>
               <TouchableOpacity onPress={onMicPress} activeOpacity={0.85} style={[styles.micBtn, { backgroundColor: listening ? colors.danger : colors.primary }]}>
                 <Animated.View style={{ transform: [{ scale: pulse }] }}>

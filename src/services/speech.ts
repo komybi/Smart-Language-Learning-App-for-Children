@@ -1,4 +1,6 @@
-﻿import * as Speech from 'expo-speech';
+﻿import { Platform } from 'react-native';
+import * as Speech from 'expo-speech';
+import * as IntentLauncher from 'expo-intent-launcher';
 import {
   AudioModule,
   RecordingPresets,
@@ -121,4 +123,83 @@ export function isSpeechRecognitionAvailable() {
   // We rely on backend transcription, which works when backend is configured.
   // Device-native STT varies; we expose this as "voice available via backend".
   return true;
+}
+
+// Browser speech recognition (Chrome/Edge) needs no API key and runs the whole
+// voice flow on the web. Native apps keep using the backend/Whisper path above.
+export function isBrowserSpeechAvailable(): boolean {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+  const w = window as any;
+  return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
+}
+
+export interface BrowserSpeechHandlers {
+  language: SupportedLanguage;
+  onResult: (text: string) => void;
+  onError?: (message: string) => void;
+  onEnd?: () => void;
+}
+
+export function startBrowserSpeech(handlers: BrowserSpeechHandlers): { stop: () => void } | null {
+  if (!isBrowserSpeechAvailable()) return null;
+  const w = window as any;
+  const Recognition = w.SpeechRecognition || w.webkitSpeechRecognition;
+  const recognition = new Recognition();
+  recognition.lang = LANG_LOCALE[handlers.language] || 'en-US';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (event: any) => {
+    const text = event?.results?.[0]?.[0]?.transcript || '';
+    handlers.onResult(text);
+  };
+  recognition.onerror = (event: any) => {
+    const messages: Record<string, string> = {
+      'not-allowed': 'Microphone access was blocked. Allow the microphone and try again.',
+      'service-not-allowed': 'Voice recognition is not allowed in this browser.',
+      'no-speech': "I didn't hear anything. Tap the mic and try again.",
+      network: 'Voice recognition needs an internet connection.',
+    };
+    handlers.onError?.(messages[event?.error] || 'Voice recognition was unavailable. You can type instead.');
+  };
+  recognition.onend = () => handlers.onEnd?.();
+
+  try {
+    recognition.start();
+  } catch {
+    handlers.onError?.('Could not start voice recognition. You can type instead.');
+    return null;
+  }
+  return { stop: () => { try { recognition.stop(); } catch { /* already stopped */ } } };
+}
+
+// Android voice input works in Expo Go with no API key: it opens the phone's
+// own speech-to-text screen and returns the final transcript as an intent extra.
+export function isAndroidVoiceInputAvailable(): boolean {
+  return Platform.OS === 'android';
+}
+
+export async function startAndroidVoiceInput(language: SupportedLanguage): Promise<string> {
+  const result = await IntentLauncher.startActivityAsync('android.speech.action.RECOGNIZE_SPEECH', {
+    extra: {
+      'android.speech.extra.LANGUAGE_MODEL': 'web_search',
+      'android.speech.extra.LANGUAGE': LANG_LOCALE[language] || 'en-US',
+      'android.speech.extra.PROMPT': 'Speak now',
+      'android.speech.extra.MAX_RESULTS': 1,
+      'android.speech.extra.PARTIAL_RESULTS': false,
+    },
+  });
+
+  if (result.resultCode !== IntentLauncher.ResultCode.Success) {
+    throw new Error('Voice input was cancelled. Tap the mic to try again, or type your message.');
+  }
+
+  const extra: any = result.extra || {};
+  const results = extra['android.speech.extra.RESULTS'] ?? extra['android.speech.extra.RESULTS_LIST'];
+  const text = Array.isArray(results) ? results[0] : typeof results === 'string' ? results : null;
+  if (!text || !String(text).trim()) {
+    throw new Error("I couldn't hear that clearly. Please try again, or type your message.");
+  }
+  return String(text).trim();
 }
