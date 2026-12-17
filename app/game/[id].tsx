@@ -97,7 +97,7 @@ export default function GameScreen() {
     const correct = option === current.answer;
     const nextScore = correct ? score + 1 : score;
     if (correct) setScore(nextScore);
-    setMessage(correct ? 'Great job! ??' : `Nice try! The answer is "${current.answer}".`);
+    setMessage(correct ? 'Great job! 🎉' : `Nice try! The answer is "${current.answer}".`);
     setTimeout(() => nextRound(nextScore), 900);
   };
 
@@ -115,7 +115,7 @@ export default function GameScreen() {
       setPicked(attempt);
       const nextScore = correct ? score + 1 : score;
       if (correct) setScore(nextScore);
-      setMessage(correct ? 'You built the word! ??' : `Almost! The word is "${answer}".`);
+      setMessage(correct ? 'You built the word! 🌟' : `Almost! The word is "${answer}".`);
       setTimeout(() => nextRound(nextScore), 1000);
     }
   };
@@ -133,7 +133,7 @@ export default function GameScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={{ fontSize: 40 }}>??</Text>
+          <Text style={{ fontSize: 40 }}>🎮</Text>
           <Text style={{ color: colors.text, marginTop: 10, fontWeight: '800' }}>Not enough words yet. Try another language lesson first.</Text>
           <PrimaryButton title="Go back" onPress={() => router.back()} style={{ marginTop: 16 }} />
         </View>
@@ -145,12 +145,12 @@ export default function GameScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={{ fontSize: 72 }}>??</Text>
+          <Text style={{ fontSize: 72 }}>🏆</Text>
           <Text style={[styles.title, { color: colors.text, marginTop: 10 }]}>Game Over!</Text>
           <Text style={{ color: colors.textMuted, fontSize: 18, marginTop: 8, textAlign: 'center' }}>
             You got {score} out of {rounds.length} right.
           </Text>
-          <Text style={{ fontSize: 24, marginTop: 10 }}>? +{Math.max(1, score)}</Text>
+          <Text style={{ fontSize: 24, marginTop: 10 }}>⭐ +{Math.max(1, score)}</Text>
           <PrimaryButton title="Play again" onPress={() => { setRound(0); setScore(0); setPicked(null); setDone(false); setMessage(null); }} style={{ marginTop: 24, alignSelf: 'stretch' }} />
           <PrimaryButton title="Back to games" onPress={() => router.back()} variant="outline" style={{ marginTop: 10, alignSelf: 'stretch' }} />
         </View>
@@ -162,17 +162,17 @@ export default function GameScreen() {
     <Screen>
       <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 8 }}>
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>? Back</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>← Back</Text>
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>{titleMap[gameId] || 'Game'}</Text>
-        <Text style={{ color: colors.textMuted, marginTop: 4 }}>Round {round + 1} of {rounds.length} ? Score: {score}</Text>
+        <Text style={{ color: colors.textMuted, marginTop: 4 }}>Round {round + 1} of {rounds.length} • Score: {score}</Text>
 
         <Card style={{ alignItems: 'center', paddingVertical: 28, marginTop: 16 }}>
           <Text style={{ fontSize: 72, marginBottom: 10 }}>{current.emoji}</Text>
           <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text, textAlign: 'center' }}>{current.prompt}</Text>
           {(gameId === 'listen-choose' || gameId === 'word-match') && (
             <TouchableOpacity onPress={() => speakText(current.audio, lang)} style={[styles.listenBtn, { backgroundColor: colors.primarySoft }]}>
-              <Text style={{ color: colors.primary, fontWeight: '800' }}>?? Hear word</Text>
+              <Text style={{ color: colors.primary, fontWeight: '800' }}>🔊 Hear word</Text>
             </TouchableOpacity>
           )}
         </Card>

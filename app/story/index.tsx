@@ -12,13 +12,13 @@ import { LANGUAGES } from '@/constants/languages';
 import { SupportedLanguage } from '@/types';
 
 const TOPICS = [
-  { id: 'animals', label: 'Animals', emoji: '??' },
-  { id: 'friendship', label: 'Friendship', emoji: '??' },
-  { id: 'family', label: 'Family', emoji: '????????' },
-  { id: 'adventure', label: 'Adventure', emoji: '???' },
-  { id: 'school', label: 'School', emoji: '??' },
-  { id: 'nature', label: 'Nature', emoji: '??' },
-  { id: 'ethiopia', label: 'Ethiopian culture', emoji: '????' },
+  { id: 'animals', label: 'Animals', emoji: '🦁' },
+  { id: 'friendship', label: 'Friendship', emoji: '🤝' },
+  { id: 'family', label: 'Family', emoji: '👨‍👩‍👧' },
+  { id: 'adventure', label: 'Adventure', emoji: '🗺️' },
+  { id: 'school', label: 'School', emoji: '🏫' },
+  { id: 'nature', label: 'Nature', emoji: '🌿' },
+  { id: 'ethiopia', label: 'Ethiopian culture', emoji: '🇪🇹' },
 ];
 
 type StoryMsg = { role: 'assistant' | 'user'; text: string };
@@ -92,7 +92,7 @@ export default function StoryScreen() {
     <Screen>
       <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <TouchableOpacity onPress={() => { stopSpeaking(); router.back(); }} style={{ marginBottom: 8 }}>
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>? Back</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>← Back</Text>
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>AI Story Time</Text>
         <Text style={[styles.sub, { color: colors.textMuted }]}>Pick a topic and create a story together.</Text>
@@ -130,7 +130,7 @@ export default function StoryScreen() {
               <Text style={{ color: colors.text, fontWeight: '900', fontSize: 18 }}>{topic.emoji} {topic.label} story</Text>
               {lastAssistant && (
                 <TouchableOpacity onPress={() => speakText(lastAssistant.text, language)}>
-                  <Text style={{ color: colors.primary, fontWeight: '800' }}>?? Read aloud</Text>
+                  <Text style={{ color: colors.primary, fontWeight: '800' }}>🔊 Read aloud</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -161,7 +161,7 @@ export default function StoryScreen() {
             <TextInput
               value={choice}
               onChangeText={setChoice}
-              placeholder={language === 'am' ? '????? ??? ??...' : language === 'om' ? 'Yaada kee barreessi...' : 'Type your idea...'}
+              placeholder={language === 'am' ? 'ሃሳብህን ጻፍ...' : language === 'om' ? 'Yaada kee barreessi...' : 'Type your idea...'}
               placeholderTextColor={colors.textMuted}
               style={[styles.input, { backgroundColor: colors.surfaceAlt, borderColor: colors.border, color: colors.text }]}
             />
@@ -178,7 +178,7 @@ async function generateStory(payload: any): Promise<{ story: string }> {
 }
 
 function suggestions(lang: SupportedLanguage) {
-  if (lang === 'am') return ['??? ???', '?? ?? ???', '??? ??? ???'];
+  if (lang === 'am') return ['ጓደኛ ፈልግ', 'ወደ ቤት ሂድ', 'አዲስ ነገር ተማር'];
   if (lang === 'om') return ['Hiriyaa argadhu', 'Mana deemi', 'Waa haaraa baradhu'];
   return ['Find a friend', 'Go home', 'Learn something new'];
 }
@@ -195,13 +195,13 @@ function localStory(lang: SupportedLanguage, topic: string, name: string): strin
       ethiopia: `${name} visited a colorful Ethiopian market with family. There were baskets, spices, and beautiful coffee cups. Someone played a happy song. "Akkam! Selam!" people said kindly. ${name} wanted to learn a new word. What should ${name} discover next?`,
     },
     am: {
-      animals: `??? ?? ${name} ??? ????? ?? ??? ???? ?? ?? ??? ?? ??? ??? "??? ?????? ???????" ??? ${name} ??? ?? ?? "??! ???? ????" ??? ????? ?? ??? ??? ??? ??? "???????? ??? ????" ??? ??? ?? ????`,
-      friendship: `${name} ?? ??? ???? ??? ?????? ?? ????? ???? ??? ????? ??? ?? ??? ????? ???? ${name} ???? "???????!" ??? ???? ???? ??? ??? ???? ???? ?? ????`,
-      family: `${name} ???? ?? ??? ?????? ???? ??? ?? ?? ?? ????? ???? "????? ?????" ?? ${name}? ??? ??? ???? ??? ?? ?????`,
-      adventure: `${name} ??? ?? ??? ??? ???? ???? ????????? ???? ???? ???? "???!" ?? ${name}? ??? ??? ????`,
-      school: `??????? ?????? ?? ${name} ??? ???? ???? "???? ??? ???!" ??? ${name} ???? ?????? ??? ??? ?? ?????`,
-      nature: `${name} ?? ??? ?? ??? ??? ??? ???? ?? ???? ?? ??? "??? ??? ??" ?? ${name}? ??? ?? ?????`,
-      ethiopia: `${name} ????? ?? ????? ?????? ??? ???? ?????? ??????? ?? ??? ??? ???? ???? ??? "???!" ??? ??? ?? ?????`,
+      animals: `አንድ ቀን ${name} ሎሚ የሚባል ትንሽ የአንበሳ ግልገል አገኘ። ሎሚ ጥሩ ነበር ግን መንገዱን ጠፋ። "ቤቴን እንዳገኝ ትረዳኛለህ?" ብሎ ጠየቀ። ${name} ፈገግ ብሎ "አዎ! አብረን እንሂድ" አለ። በወንዙ አጠገብ ሲመላለሱ ትልቅ ዝሆን አዩ። ዝሆኑ "አረንጓዴውን ዛፎች ተከተሉ" አለ። ${name}ና ሎሚ ቀጥለው ምን ማድረግ አለባቸው?`,
+      friendship: `${name} ቦንቱ ከሚባል አዲስ ጓደኛ ጋር በትምህርት ቤት ተገናኙ። ሁለቱም መሳል ይወዱ ነበር። አንድ ቀን ቦንቱ ክሪዮንዎቿን ጣለች። ${name} ልቀቅ አደረገ። "አመሰግናለሁ!" አለች ቦንቱ። አብረው ትልቅ ስዕል ለመሳል ተስማሙ። ምን መሳል አለባቸው?`,
+      family: `${name} በደስታ ጠዋት ተነሳ። አያቱ ሞቅ ያለ ዳቦ እያዘጋጀች ነበር። "እንደምን አደሩ!" አለ ${name}። አያቱ ፈገግ ብላ "እንቁላሎቹን ልትቆጥር ልትረዳኝ ትችላለህ?" ጠየቀች። ${name} በመርዳት ኩራት ተሰማው። በኩሽና ውስጥ ቀጥሎ ምን ይሆናል?`,
+      adventure: `${name} ከዛፍ ስር ትንሽ ካርታ አገኘ። ካርታው ወደሚያበራ ኮረብታ የሚወስድ መንገድ አሳየ። "ጀብዱ!" አለ ${name}። በመንገዱ ላይ ዘፈን እየዘመረ ቀይ ወፍ ነበር። ወፉ በክንፉ ጠቆመ። ${name} ወዴት መሄድ አለበት?`,
+      school: `በመጀመሪያው የትምህርት ቀን ${name} ትንሽ አፈረ። ተግባቢ መምህርት "እንኳን በደህና መጣህ! እዚህ መሆንህ ደስ ይለናል" አለች። ${name} ባለቀለም መጽሐፍትና የስዕል ጠረጴዛ አየ። አንድ የክፍል ጓደኛ እጁን አውለበለበ። ${name} መጀመሪያ ምን ማድረግ አለበት?`,
+      nature: `${name} ወደ መናፈሻ ቤት ሄዶ ረዣዥም ዛፍ፣ ደምቀ አበቦችና ትጉህ ንብ አየ። "ሰላም ትንሽ ንብ" አለ ${name}። ንቧ በቢጫ አበባ ዙሪያ ዘመረች። ${name} ስለ ተፈጥሮ የበለጠ መማር ፈለገ። ቀጥሎ ምን ያስሱ?`,
+      ethiopia: `${name} ከቤተሰቡ ጋር ደምቀ የኢትዮጵያ ገበያ ጎበኘ። ሽመላዎች፣ ቅመሞችና ቆንጆ የቡና ስኒዎች ነበሩ። አንድ ሰው ደስ የሚል ዘፈን ተጫወተ። "አካም! ሰላም!" ሰዎቹ በደግነት አሉ። ${name} አዲስ ቃል መማር ፈለገ። ቀጥሎ ምን ያግኝ?`,
     },
     om: {
       animals: `Gaaf tokko ${name} ilmoo leencaa xiqqoo maqaan isaa Lomi jedhamu arge. Lomi gaarii ture garuu mana isaa bade. "Mana koo argachuu na gargaartaa?" jedhe. ${name} ni musee, "Eeyyee! Waliin haa deemnu" jedhe. Karaa irratti arba guddaa argan. Arbi, "Mukkeen magariisa duukaa bu'aa" jedhe. Itti aansuun maal godhu?`,
@@ -218,7 +218,7 @@ function localStory(lang: SupportedLanguage, topic: string, name: string): strin
 }
 
 function localContinuation(lang: SupportedLanguage, choice: string): string {
-  if (lang === 'am') return `??? ???! "${choice}" ??? ?? ??? ?????? ???? ??? ?? ??? ??? ???? ???? ??? ?? ????? ??? ?? ????? ???????`;
+  if (lang === 'am') return `ጥሩ ምርጫ! "${choice}" በጣም አሪፍ ይመስላል። ጀግኖቻችን ፈገግ ብለው ቀጠሉ። አዲስ ነገር ተማሩ እና አዲስ ጓደኛ አገኙ። ቀጥሎ ምን እንዲሆን ትፈልጋለህ?`;
   if (lang === 'om') return `Filannoo gaarii! "${choice}" baay'ee gaariidha. Gootonni keenya gammachuun itti fufan, hiriyaa haaraa argatan. Waliin baratan, waliin taphatanis. Itti aansuun maal akka ta'u barbaadda?`;
   return `Great choice! "${choice}" sounds wonderful. Our heroes smiled and kept going. They learned something new and made a new friend along the way. What would you like to happen next?`;
 }

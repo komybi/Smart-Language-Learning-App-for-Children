@@ -1,0 +1,51 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6C63FF"/>
+      <stop offset="1" stop-color="#FF8A5B"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFA36B"/>
+      <stop offset="1" stop-color="#FF7A4D"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <circle cx="512" cy="540" r="330" fill="#FFFFFF" opacity="0.10"/>
+
+  <!-- ears -->
+  <polygon points="330,380 425,205 505,385" fill="url(#fur)"/>
+  <polygon points="694,380 599,205 519,385" fill="url(#fur)"/>
+  <polygon points="365,355 425,250 470,365" fill="#E86A3D"/>
+  <polygon points="659,355 599,250 554,365" fill="#E86A3D"/>
+
+  <!-- head -->
+  <ellipse cx="512" cy="565" rx="232" ry="212" fill="url(#fur)"/>
+
+  <!-- white muzzle -->
+  <ellipse cx="512" cy="648" rx="142" ry="104" fill="#FFF6EE"/>
+
+  <!-- cheeks -->
+  <circle cx="388" cy="622" r="28" fill="#FF6B9A" opacity="0.35"/>
+  <circle cx="636" cy="622" r="28" fill="#FF6B9A" opacity="0.35"/>
+
+  <!-- eyes -->
+  <circle cx="432" cy="540" r="31" fill="#2D2A4A"/>
+  <circle cx="592" cy="540" r="31" fill="#2D2A4A"/>
+  <circle cx="443" cy="529" r="10" fill="#FFFFFF"/>
+  <circle cx="603" cy="529" r="10" fill="#FFFFFF"/>
+
+  <!-- nose -->
+  <path d="M 512 612 L 490 634 Q 512 654 534 634 Z" fill="#2D2A4A"/>
+
+  <!-- smile -->
+  <path d="M 512 652 Q 512 684 478 684" stroke="#2D2A4A" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M 512 652 Q 512 684 546 684" stroke="#2D2A4A" stroke-width="9" fill="none" stroke-linecap="round"/>
+
+  <!-- speech bubble -->
+  <rect x="700" y="225" width="205" height="145" rx="42" fill="#FFFFFF" opacity="0.96"/>
+  <polygon points="730,360 705,415 790,358" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="755" cy="297" r="13" fill="#6C63FF"/>
+  <circle cx="802" cy="297" r="13" fill="#6C63FF"/>
+  <circle cx="849" cy="297" r="13" fill="#6C63FF"/>
+</svg>

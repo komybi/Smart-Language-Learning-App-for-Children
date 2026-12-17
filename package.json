@@ -47,6 +47,7 @@
     "@types/react": "~19.3.0",
     "babel-preset-expo": "~55.0.14",
     "eas-cli": "^28.4.1",
+    "sharp": "^0.35.6",
     "typescript": "~6.0.3"
   },
   "overrides": {

@@ -418,7 +418,7 @@ export default function TalkScreen() {
 function starterMessage(language: SupportedLanguage, name: string): ChatMessage {
   const text =
     language === 'am'
-      ? `Hello ${name}! I am Lulu, your language friend. Let us learn Amharic together! How are you today?`
+      ? `ሰላም ${name}! እኔ ሉሉ ነኝ፣ የቋንቋ ጓደኛህ። አብረን አማርኛ እንማር! ዛሬ እንዴት ነህ?`
       : language === 'om'
       ? `Akkam ${name}! Ani Lulu dha, hiriyyaa afaanii kee. Waliin barachuu dandeenya! Akkam jirta?`
       : `Hello ${name}! I'm Lulu, your language friend. Let's learn together! How are you today?`;

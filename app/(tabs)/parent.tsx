@@ -74,7 +74,7 @@ export default function ParentDashboard() {
     <Screen>
       <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <TouchableOpacity onPress={() => router.back()} style={{ marginBottom: 8 }}>
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>? Back</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>← Back</Text>
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>Parent Dashboard</Text>
         <Text style={[styles.sub, { color: colors.textMuted }]}>Manage profiles, safety, and learning progress.</Text>

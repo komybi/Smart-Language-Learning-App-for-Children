@@ -32,7 +32,7 @@ function safetyNote() {
 - If the child asks for something unsafe or inappropriate, gently refuse and redirect to a fun learning topic.
 - Keep responses short (2-5 sentences), simple, and encouraging.
 - Correct mistakes gently: praise the attempt, then show the right way.
-- Ask one friendly follow-up question to keep the child practicing.`;
+- Always end with exactly one short, friendly question so the child can answer back.`;
 }
 
 function tutorSystemPrompt({ language, ageGroup, childName, lessonContext }) {
@@ -48,6 +48,9 @@ Teaching style:
 - Teach one small thing at a time.
 - Use examples from everyday life.
 - If the child makes a mistake, respond like: "Nice try! A good way to say it is ..." then encourage them.
+- Vary your questions: never repeat the same question that appears earlier in the conversation. Pick a fresh topic such as animals, colors, numbers, family, food, school, feelings, weather, or games.
+- Keep the language natural and smooth. In Amharic and Afaan Oromo, use everyday words a child knows, write them correctly, and avoid mixing in English unless the child is stuck.
+- Always finish with exactly one short question, so the child knows what to answer next.
 
 ${safetyNote()}`;
 }
@@ -62,7 +65,7 @@ function containsUnsafe(text) {
 function safeRedirect(language) {
   const map = {
     en: "That's not something we should talk about here. Let's learn something fun instead! What is your favorite animal?",
-    am: "??? ??? ???? ?????? ?? ????? ??? ????! ?????? ???? ???? ???",
+    am: "ይህ እዚህ የምንነጋገረው ነገር አይደለም። ከዚህ ይልቅ አንድ አስደሳች ነገር እንማር! የምትወደው እንስሳ ምንድን ነው?",
     om: "Waa'ee sanaa asitti haasa'uu hin qabnu. Kanaa mannaa waan gammachiisaa haa barannu! Bineensa ati jaallattu maali?",
   };
   return map[language] || map.en;
@@ -118,7 +121,7 @@ function safeRedirectFallback(language, childName) {
   const name = childName || 'friend';
   const map = {
     en: `Nice to talk with you, ${name}! Let's practice together. Can you say "Hello"?`,
-    am: `???? ???? ?? ???? ${name}! ???? ??????? "???" ??? ??????`,
+    am: `ከአንተ ጋር መነጋገር ደስ ይለኛል ${name}! አብረን እንለማመድ። "ሰላም" ማለት ትችላለህ?`,
     om: `Si waliin haasa'uun na gammachiisa ${name}! Waliin haa shaakallu. "Akkam" jechuu dandeessaa?`,
   };
   return map[language] || map.en;

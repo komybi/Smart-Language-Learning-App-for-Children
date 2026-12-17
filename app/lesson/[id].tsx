@@ -27,7 +27,7 @@ export default function LessonDetail() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={{ fontSize: 50 }}>??</Text>
+          <Text style={{ fontSize: 50 }}>📚</Text>
           <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800', marginTop: 12 }}>Lesson not found</Text>
           <PrimaryButton title="Go back" onPress={() => router.back()} style={{ marginTop: 16 }} />
         </View>
@@ -94,7 +94,7 @@ export default function LessonDetail() {
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 16, paddingBottom: 40 }}>
         <TouchableOpacity onPress={() => { stopSpeaking(); router.back(); }} style={{ marginBottom: 8 }}>
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>? Back</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 16 }}>← Back</Text>
         </TouchableOpacity>
 
         <Text style={{ fontSize: 44, marginBottom: 6 }}>{lesson.icon}</Text>
@@ -115,7 +115,7 @@ export default function LessonDetail() {
                 <Text style={{ fontSize: 18, color: colors.textMuted, marginTop: 8 }}>English: {currentCard.translation_en}</Text>
               )}
               {currentCard.translation_am && lesson.language !== 'am' && (
-                <Text style={{ fontSize: 18, color: colors.textMuted, marginTop: 4 }}>????: {currentCard.translation_am}</Text>
+                <Text style={{ fontSize: 18, color: colors.textMuted, marginTop: 4 }}>አማርኛ: {currentCard.translation_am}</Text>
               )}
               {currentCard.translation_om && lesson.language !== 'om' && (
                 <Text style={{ fontSize: 18, color: colors.textMuted, marginTop: 4 }}>Afaan Oromo: {currentCard.translation_om}</Text>
@@ -125,7 +125,7 @@ export default function LessonDetail() {
                 onPress={() => speakText(currentCard.audio_text || currentCard.word, lesson.language)}
                 style={[styles.listenBtn, { backgroundColor: colors.primarySoft }]}
               >
-                <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 16 }}>?? Listen</Text>
+                <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 16 }}>🔊 Listen</Text>
               </TouchableOpacity>
               <Text style={{ color: colors.textMuted, marginTop: 10, fontSize: 13, textAlign: 'center' }}>
                 Tap listen, then say the word out loud!
@@ -145,7 +145,7 @@ export default function LessonDetail() {
                     <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{p.text}</Text>
                     {p.translation_en !== p.text && <Text style={{ color: colors.textMuted, marginTop: 2, fontSize: 13 }}>{p.translation_en}</Text>}
                   </View>
-                  <Text style={{ fontSize: 20 }}>??</Text>
+                  <Text style={{ fontSize: 20 }}>🔊</Text>
                 </TouchableOpacity>
               ))}
             </Card>
@@ -164,7 +164,7 @@ export default function LessonDetail() {
               <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text, textAlign: 'center', marginBottom: 18 }}>{currentQuiz.prompt}</Text>
               {currentQuiz.audio_text && (
                 <TouchableOpacity onPress={() => speakText(currentQuiz.audio_text!, lesson.language)} style={{ alignSelf: 'center', marginBottom: 16 }}>
-                  <Text style={{ color: colors.primary, fontWeight: '800' }}>?? Hear it</Text>
+                  <Text style={{ color: colors.primary, fontWeight: '800' }}>🔊 Hear it</Text>
                 </TouchableOpacity>
               )}
               {currentQuiz.options.map((opt) => {
@@ -176,8 +176,8 @@ export default function LessonDetail() {
                 return (
                   <TouchableOpacity key={opt} onPress={() => onAnswer(opt)} style={[styles.option, { backgroundColor: bg, borderColor: border }]}>
                     <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{opt}</Text>
-                    {show && isCorrect && <Text> ?</Text>}
-                    {show && isSelected && !isCorrect && <Text> ?</Text>}
+                    {show && isCorrect && <Text> ✅</Text>}
+                    {show && isSelected && !isCorrect && <Text> ❌</Text>}
                   </TouchableOpacity>
                 );
               })}
@@ -186,7 +186,7 @@ export default function LessonDetail() {
             {answered && (
               <View style={{ marginTop: 14 }}>
                 <Text style={{ textAlign: 'center', fontSize: 16, fontWeight: '700', color: selected === currentQuiz.answer ? '#2E9B4A' : colors.secondary, marginBottom: 12 }}>
-                  {selected === currentQuiz.answer ? 'Great job! You got it! ??' : `Nice try! The answer is "${currentQuiz.answer}".`}
+                  {selected === currentQuiz.answer ? 'Great job! You got it! 🎉' : `Nice try! The answer is "${currentQuiz.answer}".`}
                 </Text>
                 <PrimaryButton title={quizIndex === quiz.length - 1 ? 'Finish lesson' : 'Next question'} onPress={onNextQuiz} />
               </View>
@@ -196,12 +196,12 @@ export default function LessonDetail() {
 
         {step === 'done' && (
           <Card style={{ alignItems: 'center', paddingVertical: 30, marginTop: 20 }}>
-            <Text style={{ fontSize: 72 }}>??</Text>
+            <Text style={{ fontSize: 72 }}>🏆</Text>
             <Text style={{ fontSize: 28, fontWeight: '900', color: colors.text, marginTop: 10 }}>Lesson complete!</Text>
             <Text style={{ fontSize: 16, color: colors.textMuted, marginTop: 8, textAlign: 'center', lineHeight: 22 }}>
               You got {score} out of {quiz.length} correct. {score === quiz.length ? 'Perfect!' : 'Great practice!'}
             </Text>
-            <Text style={{ fontSize: 22, marginTop: 12 }}>? +{Math.max(1, Math.round((score / Math.max(1, quiz.length)) * 3))} stars</Text>
+            <Text style={{ fontSize: 22, marginTop: 12 }}>⭐ +{Math.max(1, Math.round((score / Math.max(1, quiz.length)) * 3))} stars</Text>
             <PrimaryButton title="Practice again" onPress={restart} style={{ marginTop: 20, alignSelf: 'stretch' }} variant="outline" />
             <PrimaryButton title="Back to lessons" onPress={() => { stopSpeaking(); router.back(); }} style={{ marginTop: 10, alignSelf: 'stretch' }} />
           </Card>
